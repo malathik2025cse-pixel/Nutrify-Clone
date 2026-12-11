@@ -3,7 +3,6 @@ const helmet = require('helmet')
 const cors = require('cors')
 
 //Getting Route Config
-
 const userRoutes = require('./routes/userRoutes')
 const foodRoutes = require('./routes/foodRoutes')
 const trackRoutes = require('./routes/trackRoutes')
