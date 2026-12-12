@@ -1,17 +1,20 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   registerUnauthorizedHandler,
+  safeGetStorage,
+  safeRemoveStorage,
+  safeSetStorage,
   TOKEN_STORAGE_KEY,
   USER_PROFILE_CACHE_KEY,
 } from '../services/api';
-import { loginUser, registerUser } from '../services/authService';
+import { fetchCurrentUser, loginUser, registerUser } from '../services/authService';
 import { decodeJwtPayload, isTokenExpired } from '../utils/jwt';
 
 export const AuthContext = createContext(null);
 
 function readCachedProfile(email) {
   try {
-    const raw = localStorage.getItem(USER_PROFILE_CACHE_KEY);
+    const raw = safeGetStorage(USER_PROFILE_CACHE_KEY);
     if (!raw) return null;
     const map = JSON.parse(raw);
     return email && map[email] ? map[email] : null;
@@ -23,7 +26,7 @@ function readCachedProfile(email) {
 function writeCachedProfile(profile) {
   if (!profile?.email) return;
   try {
-    const raw = localStorage.getItem(USER_PROFILE_CACHE_KEY);
+    const raw = safeGetStorage(USER_PROFILE_CACHE_KEY);
     const map = raw ? JSON.parse(raw) : {};
     map[profile.email] = {
       name: profile.name,
@@ -32,7 +35,7 @@ function writeCachedProfile(profile) {
       weight: profile.weight,
       role: profile.role,
     };
-    localStorage.setItem(USER_PROFILE_CACHE_KEY, JSON.stringify(map));
+    safeSetStorage(USER_PROFILE_CACHE_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage quota errors
   }
@@ -53,14 +56,23 @@ function hydrateUserFromToken(token) {
   };
 }
 
+function getInitialAuthState() {
+  const storedToken = safeGetStorage(TOKEN_STORAGE_KEY);
+  const hydrated = hydrateUserFromToken(storedToken);
+  if (storedToken && !hydrated) {
+    safeRemoveStorage(TOKEN_STORAGE_KEY);
+    return { token: null, user: null };
+  }
+  return { token: storedToken, user: hydrated };
+}
+
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
-  const [user, setUser] = useState(() => hydrateUserFromToken(localStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [authState, setAuthState] = useState(getInitialAuthState);
+  const { token, user } = authState;
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    setToken(null);
-    setUser(null);
+    safeRemoveStorage(TOKEN_STORAGE_KEY);
+    setAuthState({ token: null, user: null });
   }, []);
 
   useEffect(() => {
@@ -70,22 +82,38 @@ export function AuthProvider({ children }) {
   }, [logout]);
 
   useEffect(() => {
-    if (token && !user) {
-      logout();
-    }
-  }, [token, user, logout]);
+    if (!token || !user || user.name) return;
+    let active = true;
+    fetchCurrentUser()
+      .then((profile) => {
+        if (!active || !profile?.email) return;
+        writeCachedProfile(profile);
+        setAuthState((prev) =>
+          prev.token ? { ...prev, user: { ...prev.user, ...profile } } : prev
+        );
+      })
+      .catch(() => {
+        // Optional hydration; ignore if endpoint is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, user]);
 
   const login = useCallback(async (credentials) => {
     const data = await loginUser(credentials);
-    localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
+    safeSetStorage(TOKEN_STORAGE_KEY, data.token);
     const hydrated = hydrateUserFromToken(data.token);
     if (!hydrated) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      safeRemoveStorage(TOKEN_STORAGE_KEY);
       throw new Error('Received an invalid authentication token from server.');
     }
-    setToken(data.token);
-    setUser(hydrated);
-    return { message: data.message, user: hydrated };
+    const mergedUser = data.user ? { ...hydrated, ...data.user } : hydrated;
+    if (data.user) {
+      writeCachedProfile(mergedUser);
+    }
+    setAuthState({ token: data.token, user: mergedUser });
+    return { message: data.message, user: mergedUser };
   }, []);
 
   const register = useCallback(async (formData) => {

@@ -413,9 +413,8 @@ export default function AdminDashboardPage() {
               <h3>Available Admin Routes</h3>
               <p>
                 Connected to <code>POST /api/foods/addNewDish</code> and{' '}
-                <code>GET /api/foods/foods</code>. Note that the active Express router in{' '}
-                <code>routes/userRoutes.js</code> does not mount a user-list endpoint, and{' '}
-                <code>routes/foodRoutes.js</code> does not expose edit/delete dish endpoints.
+                <code>GET /api/foods</code>. Note that{' '}
+                <code>routes/foodRoutes.js</code> exposes listing, searching, and adding dishes.
               </p>
             </div>
           </aside>

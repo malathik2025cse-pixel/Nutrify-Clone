@@ -273,7 +273,9 @@ export default function TrackerPage() {
                   <div className="tracker-entry-list">
                     {dateTracks.map((entry) => {
                       const food =
-                        typeof entry.foodId === 'object' ? entry.foodId : foodMap[entry.foodId];
+                        entry.foodId && typeof entry.foodId === 'object'
+                          ? entry.foodId
+                          : foodMap[entry.foodId];
                       const scaled = computeEntryNutrition(food, entry.quantity);
                       return (
                         <div key={entry._id} className="tracker-entry-item">

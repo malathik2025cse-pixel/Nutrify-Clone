@@ -1,10 +1,39 @@
 import axios from 'axios';
 
-// Use relative /api paths in development so requests go through the Vite proxy (avoiding CORS)
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+// Relative /api paths work both in Vite dev (proxy) and single-service Express production.
+// Set VITE_API_BASE_URL only if deploying the frontend separately from the backend.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
 export const TOKEN_STORAGE_KEY = 'nutrify_jwt_token';
 export const USER_PROFILE_CACHE_KEY = 'nutrify_user_profile_cache';
+
+export function safeGetStorage(key) {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function safeSetStorage(key, value) {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+}
+
+export function safeRemoveStorage(key) {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore restricted storage environments
+  }
+}
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -22,7 +51,7 @@ export function registerUnauthorizedHandler(cb) {
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const token = safeGetStorage(TOKEN_STORAGE_KEY);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -37,13 +66,12 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const msg = error.response?.data?.message || error.response?.data || '';
 
-    // Only treat token-related 401s as expired/invalid session;
-    // adminMiddleware also returns 401 "Only Admins can Access" for regular users.
+    // Only treat token-related 401s as expired/invalid session
     if (
       status === 401 &&
       (msg === 'Unauthorized User' || msg === 'Invalid token')
     ) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      safeRemoveStorage(TOKEN_STORAGE_KEY);
       if (typeof onUnauthorizedCallback === 'function') {
         onUnauthorizedCallback();
       }

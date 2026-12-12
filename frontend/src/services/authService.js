@@ -37,3 +37,8 @@ export async function loginUser({ email, password }) {
     throw new Error(extractErrorMessage(error, 'Login failed.'));
   }
 }
+
+export async function fetchCurrentUser() {
+  const response = await api.get('/api/users/me');
+  return response.data;
+}

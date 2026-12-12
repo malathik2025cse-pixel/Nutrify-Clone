@@ -12,9 +12,9 @@ export default function FoodsPage() {
   const { isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialCategory = searchParams.get('category') || 'All';
+  const urlCategory = searchParams.get('category') || 'All';
   const [activeCategory, setActiveCategory] = useState(
-    CATEGORIES.includes(initialCategory) ? initialCategory : 'All'
+    CATEGORIES.includes(urlCategory) ? urlCategory : 'All'
   );
   const [foodTypeFilter, setFoodTypeFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
@@ -22,6 +22,11 @@ export default function FoodsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedFoodForLog, setSelectedFoodForLog] = useState(null);
+
+  useEffect(() => {
+    const nextCat = CATEGORIES.includes(urlCategory) ? urlCategory : 'All';
+    setActiveCategory(nextCat);
+  }, [urlCategory]);
 
   const fetchFoods = useCallback(async (query = '') => {
     setLoading(true);
@@ -37,6 +42,10 @@ export default function FoodsPage() {
   }, []);
 
   useEffect(() => {
+    if (!searchTerm.trim()) {
+      fetchFoods('');
+      return;
+    }
     const timer = setTimeout(() => {
       fetchFoods(searchTerm);
     }, 300);
@@ -50,7 +59,6 @@ export default function FoodsPage() {
 
   const handleClearSearch = () => {
     setSearchTerm('');
-    fetchFoods('');
   };
 
   const handleResetAllFilters = () => {
@@ -60,7 +68,6 @@ export default function FoodsPage() {
     const next = new URLSearchParams(searchParams);
     next.delete('category');
     setSearchParams(next, { replace: true });
-    fetchFoods('');
   };
 
   const handleCategoryChange = (cat) => {

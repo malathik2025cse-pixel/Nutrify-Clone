@@ -292,7 +292,9 @@ export default function DashboardPage() {
                     <div className="logged-meal-list">
                       {dateTracks.map((entry) => {
                         const food =
-                          typeof entry.foodId === 'object' ? entry.foodId : foodMap[entry.foodId];
+                          entry.foodId && typeof entry.foodId === 'object'
+                            ? entry.foodId
+                            : foodMap[entry.foodId];
                         const scaled = computeEntryNutrition(food, entry.quantity);
                         return (
                           <div key={entry._id} className="logged-meal-row">

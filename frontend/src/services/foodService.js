@@ -2,7 +2,7 @@ import api, { extractErrorMessage } from './api';
 
 export async function getAllFoods() {
   try {
-    const response = await api.get('/api/foods/foods');
+    const response = await api.get('/api/foods');
     return Array.isArray(response.data) ? response.data : [];
   } catch (error) {
     throw new Error(extractErrorMessage(error, 'Unable to load food catalog.'));
@@ -15,7 +15,7 @@ export async function searchFoodsByName(name) {
     return getAllFoods();
   }
   try {
-    const response = await api.get(`/api/foods/foods/${encodeURIComponent(trimmed)}`);
+    const response = await api.get(`/api/foods/${encodeURIComponent(trimmed)}`);
     return Array.isArray(response.data) ? response.data : [];
   } catch (error) {
     throw new Error(extractErrorMessage(error, 'Unable to search foods.'));
