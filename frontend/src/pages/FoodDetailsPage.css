@@ -1,0 +1,148 @@
+.food-details-page {
+  padding-bottom: 32px;
+}
+
+.food-detail-fallback {
+  padding: 60px 20px;
+}
+
+.back-crumb {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+  margin-bottom: 10px;
+}
+
+.back-crumb:hover {
+  color: var(--accent-orange-hover);
+}
+
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.detail-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detail-image-frame {
+  overflow: hidden;
+  border-color: var(--border-gold);
+}
+
+.detail-image-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detail-log-box {
+  padding: 24px;
+}
+
+.detail-log-box h2 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+
+.detail-log-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-log-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detail-nutrition-card {
+  padding: 26px;
+}
+
+.nutrition-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--border-gold);
+  margin-bottom: 14px;
+}
+
+.nutrition-card-head h2 {
+  font-size: 1.35rem;
+}
+
+.serving-multiplier {
+  font-size: 0.82rem;
+  color: var(--accent-orange-hover);
+  font-weight: 600;
+}
+
+.nutrition-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.nutrition-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nutrition-row:first-child {
+  background: rgba(230, 138, 30, 0.08);
+  padding: 13px 12px;
+  border-radius: var(--radius-sm);
+  border-bottom-color: var(--border-gold);
+}
+
+.nutr-name {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.nutrition-row:first-child .nutr-name {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nutr-val {
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.nutrition-row:first-child .nutr-val {
+  color: var(--accent-gold-bright);
+  font-size: 1.05rem;
+}
+
+@media (max-width: 880px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .detail-log-inputs {
+    grid-template-columns: 1fr;
+  }
+}
