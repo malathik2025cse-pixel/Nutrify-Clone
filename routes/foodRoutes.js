@@ -1,12 +1,15 @@
-const express = require('express')
-const router = express.Router()
 
-const {Foods,Search,AddNewFood} = require('../controllers/foodController')
+const express = require('express');
+const router = express.Router();
 
-const {middleware,adminMiddleware} = require('../middlewares/Authmiddleware')
+const { Foods, Search, AddNewFood } = require('../controllers/foodController');
 
-router.get("/foods",middleware,Foods)
-router.get("/foods/:name",middleware,Search)
-router.post("/addNewDish",middleware,adminMiddleware,AddNewFood)
+const { middleware, adminMiddleware } = require('../middlewares/Authmiddleware');
 
-module.exports = router
+router.get("/", middleware, Foods);
+
+router.get("/:name", middleware, Search);
+
+router.post("/addNewDish", middleware, adminMiddleware, AddNewFood);
+
+module.exports = router;
